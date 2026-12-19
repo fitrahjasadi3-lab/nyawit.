@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>NYAWIT – Aplikasi Kebun Sawit</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Aplikasi web manajemen kebun sawit: catat panen TBS & brondolan, keuangan, gaji & kasbon karyawan, absensi, gudang, hama, jadwal pupuk, dan laporan.">
+<meta name="theme-color" content="#0f5a2a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="NYAWIT">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" type="image/svg+xml" href="./icon.svg">
+<link rel="apple-touch-icon" href="./icon.svg">
+<link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+
+<div class="w" id="main-app">
+
+  <header class="hero">
+    <div class="hero-left">
+      <span class="lg" aria-hidden="true">🌴</span>
+      <div>
+        <h1>NYAWIT</h1>
+        <p id="greeting-text">Aplikasi Kebun Sawit</p>
+      </div>
+    </div>
+    <div class="hero-actions">
+      <button class="profile-btn icon-only" id="theme-toggle" type="button" title="Ubah Tema Terang/Gelap" aria-label="Ubah Tema Terang/Gelap">
+        <svg id="theme-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>
+      </button>
+      <button class="profile-btn" id="install-btn" type="button" style="display:none;">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+        Pasang
+      </button>
+      <button class="profile-btn" type="button" onclick="openProfileModal()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
+        Ubah Nama
+      </button>
+    </div>
+  </header>
+
+  <div class="bottom-fade" aria-hidden="true"></div>
+
+  <nav id="nv" aria-label="Navigasi utama">
+    <div class="glass-pill" id="glass-pill" aria-hidden="true"></div>
+    <button type="button" data-t="dash" class="on" aria-label="Dashboard">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1"></rect><rect x="14" y="3" width="7" height="5" rx="1"></rect><rect x="14" y="12" width="7" height="9" rx="1"></rect><rect x="3" y="16" width="7" height="5" rx="1"></rect></svg>
+      <span>Dashboard</span>
+    </button>
+    <button type="button" data-t="panen" aria-label="Panen">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path><line x1="3" y1="6" x2="21" y2="6"></line><path d="M16 10a4 4 0 0 1-8 0"></path></svg>
+      <span>Panen</span>
+    </button>
+    <button type="button" data-t="lainnya" aria-label="Lainnya">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="1"></circle><circle cx="19" cy="12" r="1"></circle><circle cx="5" cy="12" r="1"></circle></svg>
+      <span>Lainnya</span>
+    </button>
+    <button type="button" data-t="pupuk" aria-label="Pupuk">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2v7.31"></path><path d="M14 9.3V1.99"></path><path d="M8.5 2h7"></path><path d="M14 9.3a6.5 6.5 0 1 1-4 0"></path><path d="M5.52 16h12.96"></path></svg>
+      <span>Pupuk</span>
+    </button>
+    <button type="button" data-t="plan" aria-label="Lahan">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+      <span>Lahan</span>
+    </button>
+  </nav>
+
+  <!-- MENU 1: DASHBOARD -->
+  <section class="tab on" id="dash">
+    <div id="reminder_container" class="reminder-grid"></div>
+
+    <div class="tbs-card">
+      <div class="tbs-info">
+        <small>Harga TBS Hari Ini</small>
+        <div class="tbs-price" id="dash_harga_tbs">Rp 0 /kg</div>
+      </div>
+      <button type="button" class="m" onclick="openTbsModal()">Ubah</button>
+    </div>
+
+    <div class="cd" style="margin-bottom:12px; padding:10px;">
+      <div class="chart-wrapper" style="height: 80px; min-height: 80px;">
+        <svg class="chart-svg" id="g_tbs_tren" viewBox="0 0 300 80" style="height:80px;"></svg>
+      </div>
+    </div>
+
+    <div class="c3" id="ds"></div>
+    <div class="cd" style="margin-top:12px">
+      <h2>Ringkasan Keuangan (Kas &amp; Biaya Aktual)</h2>
+      <svg class="chart-svg" id="gd" viewBox="0 0 300 160"></svg>
+    </div>
+  </section>
+
+  <!-- MENU 2: PANEN -->
+  <section class="tab" id="panen"><div class="gr">
+  <div class="cd">
+    <h2 id="panen_form_title">Catat Panen TBS</h2>
+    <input type="hidden" id="panen_edit_id" value="">
+
+    <div class="r">
+      <div style="flex:1">
+        <label for="pd">Tanggal Panen</label>
+        <input id="pd" type="date" onchange="hitungRotasiPanen()">
+      </div>
+      <div style="flex:1">
+        <label for="pd_lahan">Pilih Lahan</label>
+        <select id="pd_lahan" onchange="hitungRotasiPanen()"></select>
+      </div>
+    </div>
+
+    <label for="pd_pengepul">Pengepul / Tujuan Jual</label>
+    <input id="pd_pengepul" type="text" placeholder="Contoh: Pengepul Pak Budi / PT. Sawit Jaya">
+
+    <label for="pd_kualitas">Kualitas TBS</label>
+    <select id="pd_kualitas">
+      <option value="Matang">Matang (Baik)</option>
+      <option value="Mentah">Mentah (Potong Harga)</option>
+      <option value="Busuk">Terlalu Matang / Busuk</option>
+    </select>
+
+    <label style="color:var(--g); font-weight:bold; margin-top:16px;">Timbangan &amp; Rincian Sortasi</label>
+    <div class="r">
+      <div style="flex:1"><label for="pk">Timbangan Kebun (kg)</label><input id="pk" type="number" min="0" step="any" oninput="hitungSusut()"></div>
+      <div style="flex:1"><label for="pk_net">Timbangan Pengepul (kg)</label><input id="pk_net" type="number" min="0" step="any" oninput="hitungSusut()"></div>
+    </div>
+    <div class="r">
+      <div style="flex:1"><label for="pd_pot_wajib">Pot. Wajib / Air (kg)</label><input id="pd_pot_wajib" type="number" min="0" step="any" placeholder="0" oninput="hitungSusut()"></div>
+      <div style="flex:1"><label for="pd_pot_kualitas">Pot. Kualitas / Mentah (kg)</label><input id="pd_pot_kualitas" type="number" min="0" step="any" placeholder="0" oninput="hitungSusut()"></div>
+    </div>
+    <div id="susut_info" style="font-size:0.85rem; color:var(--rd); margin-top:6px; font-weight:bold; display:none;"></div>
+
+    <div class="r" style="margin-top:10px;">
+      <div style="flex:1"><label for="ph">Harga TBS (Rp/kg)</label><input class="k" id="ph" type="text" inputmode="numeric" value="2.500"></div>
+      <div style="flex:1"><label for="pd_rendemen">Rendemen (%)</label><input id="pd_rendemen" type="number" min="0" max="100" step="any" placeholder="Contoh: 20"></div>
+    </div>
+
+    <label style="color:var(--rd); font-weight:bold; margin-top:16px;">Brondolan (Buah Lepas)</label>
+    <div class="r">
+      <div style="flex:1"><label for="pbr">Berat Brondolan (kg)</label><input id="pbr" type="number" min="0" step="any"></div>
+      <div style="flex:1"><label for="phbr">Harga Brondolan (Rp/kg)</label><input class="k" id="phbr" type="text" inputmode="numeric" value="1.500"></div>
+    </div>
+
+    <label for="pd_biaya_panen" style="margin-top:16px;">Biaya Panen / Upah Pemanen (Rp)</label>
+    <input id="pd_biaya_panen" type="text" inputmode="numeric" value="0">
+
+    <div class="r">
+      <button type="button" class="p" id="pa">➕ Tambah catatan panen</button>
+      <button type="button" class="x" id="pa_cancel" style="display:none; margin-top:12px; padding:14px;" onclick="batalEditPanen()">Batal</button>
+    </div>
+  </div>
+
+  <div class="cd">
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+      <h2 style="margin:0;">📋 Catatan Terbaru</h2>
+      <div class="r" style="flex:1; min-width:210px;">
+        <select id="filter_panen_lahan" aria-label="Filter lahan panen" onchange="R(false)" style="height:36px; padding:4px 8px; font-size:0.82rem;"></select>
+        <input type="month" id="filter_panen_bulan" aria-label="Filter bulan panen" onchange="R(false)" style="height:36px; padding:4px 8px; font-size:0.82rem;">
+      </div>
+    </div>
+    <div id="pl_panen" class="list-readonly"></div>
+
+    <h2 style="margin-top:24px;">📈 Grafik Hasil Panen (Bersih)</h2>
+    <div class="chart-wrapper" id="chart-wrapper">
+      <svg class="chart-svg" id="gp"></svg>
+    </div>
+    <p class="nt" id="gpn"></p>
+  </div>
+  </div></section>
+
+  <!-- MENU 3: LAINNYA -->
+  <section class="tab" id="lainnya">
+    <div class="sub-nav">
+      <button type="button" class="on" data-sub="sub_uang"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"></rect><circle cx="12" cy="12" r="2"></circle><path d="M6 12h.01M18 12h.01"></path></svg>Keuangan</button>
+      <button type="button" data-sub="sub_pekerja"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>Karyawan</button>
+      <button type="button" data-sub="sub_absensi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line><path d="M9 16l2 2 4-4"></path></svg>Absensi</button>
+      <button type="button" data-sub="sub_gudang"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>Gudang</button>
+      <button type="button" data-sub="sub_hama"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5z"></path></svg>Hama</button>
+      <button type="button" data-sub="sub_utang"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"></line><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>Utang/Piutang</button>
+      <button type="button" data-sub="sub_laporan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>Laporan</button>
+      <button type="button" data-sub="sub_kalkulator"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"></rect><line x1="8" y1="6" x2="16" y2="6"></line><line x1="16" y1="14" x2="16" y2="18"></line><path d="M16 10h.01"></path><path d="M12 10h.01"></path><path d="M8 10h.01"></path><path d="M12 14h.01"></path><path d="M8 14h.01"></path><path d="M12 18h.01"></path><path d="M8 18h.01"></path></svg>Kalkulator</button>
+      <button type="button" data-sub="sub_panduan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>Panduan</button>
+      <button type="button" data-sub="sub_backup"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path><polyline points="17 21 17 13 7 13 7 21"></polyline><polyline points="7 3 7 8 15 8"></polyline></svg>Backup</button>
+    </div>
+
+    <!-- SUB-TAB KEUANGAN -->
+    <div class="sub-tab on" id="sub_uang">
+      <div class="gr">
+        <div class="cd">
+          <h2>Manajemen Keuangan</h2>
+          <table style="margin-top:10px" id="ut"></table>
+        </div>
+        <div class="cd">
+          <h2>Persentase Biaya Aktual</h2>
+          <svg class="chart-svg" id="gu" viewBox="0 0 300 200"></svg>
+        </div>
+      </div>
+      <div class="cd" style="margin-top:12px">
+        <h2>➕ Catat Pengeluaran</h2>
+        <label for="exp_tgl">Tanggal</label>
+        <input id="exp_tgl" type="date">
+
+        <label for="exp_ket">Keterangan / Catatan</label>
+        <div class="input-mic-wrap">
+          <input id="exp_ket" type="text" placeholder="Contoh: Beli alat panen, upah harian...">
+          <button type="button" id="mic_btn" class="mic-btn" onclick="startVoiceInput()" aria-label="Input Suara">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path><path d="M19 10v2a7 7 0 0 1-14 0v-2"></path><line x1="12" y1="19" x2="12" y2="23"></line><line x1="8" y1="23" x2="16" y2="23"></line></svg>
+          </button>
+        </div>
+
+        <label for="exp_jml">Jumlah (Rp)</label>
+        <input id="exp_jml" type="text" inputmode="numeric" value="0">
+
+        <label for="exp_foto">📷 Foto Nota (Opsional)</label>
+        <input type="file" id="exp_foto" accept="image/*" onchange="previewFotoNota(event)" style="font-size:0.85rem; padding:8px;">
+        <div id="exp_foto_preview" style="margin-top:8px;"></div>
+
+        <button type="button" class="p" id="btn_exp">Simpan Pengeluaran</button>
+
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-top:24px; gap:8px; flex-wrap:wrap;">
+          <h2 style="margin:0;">📋 Riwayat Pengeluaran</h2>
+          <input type="text" id="filter_exp_cari" placeholder="Cari keterangan..." oninput="renderPengeluaran()" style="height:36px; max-width:220px; font-size:0.85rem; padding:6px 10px;">
+        </div>
+        <div id="list_exp" class="list-readonly" style="margin-top:10px;"></div>
+      </div>
+    </div>
+
+    <!-- SUB-TAB PEKERJA -->
+    <div class="sub-tab" id="sub_pekerja">
+      <div class="cd" style="margin-bottom:12px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+          <h2 style="margin:0;">💰 Rekap Gaji &amp; Potongan Kasbon</h2>
+          <div class="r" style="align-items:center;">
+            <input type="month" id="gaji_filter_bulan" aria-label="Filter bulan gaji" onchange="renderRekapGaji(); R(false);" style="height:36px; padding:4px 8px; font-size:0.82rem;">
+            <button type="button" class="m" style="height:36px;" onclick="document.getElementById('gaji_filter_bulan').value=''; renderRekapGaji(); R(false);">Semua</button>
+          </div>
+        </div>
+        <p class="nt" style="margin-bottom:10px;">Gaji bersih = (<b>Hadir × Upah Harian</b>) − <b>Kasbon Aktif</b>. Kasbon yang dilunasi dicatat di riwayat pelunasan dan tidak mengurangi gaji ulang.</p>
+        <div id="rekap_gaji_list" class="list-readonly"></div>
+      </div>
+
+      <div class="gr">
+        <div class="cd">
+          <h2>➕ Tambah Karyawan</h2>
+          <label for="pkr_nama">Nama Karyawan</label>
+          <input id="pkr_nama" type="text" placeholder="Contoh: Budi">
+          <label for="pkr_jabatan">Jabatan / Peran</label>
+          <input id="pkr_jabatan" type="text" placeholder="Contoh: Pemanen / Mandor">
+          <label for="pkr_upah">Upah Harian (Rp)</label>
+          <input id="pkr_upah" type="text" inputmode="numeric" value="100.000">
+          <button type="button" class="p" id="btn_pkr">Simpan Karyawan</button>
+        </div>
+        <div class="cd">
+          <h2>👥 Daftar Karyawan</h2>
+          <div id="list_pekerja" class="list-readonly" style="max-height: 250px;"></div>
+        </div>
+      </div>
+
+      <div class="cd" style="margin-top:12px;">
+        <h2>💸 Catat Kasbon Karyawan</h2>
+        <label for="kas_pkr">Pilih Karyawan</label>
+        <select id="kas_pkr"></select>
+        <label for="kas_tgl">Tanggal Kasbon</label>
+        <input id="kas_tgl" type="date">
+        <label for="kas_jml">Jumlah Pinjaman (Rp)</label>
+        <input id="kas_jml" type="text" inputmode="numeric" value="50.000">
+        <button type="button" class="p" id="btn_kas">Simpan Kasbon</button>
+
+        <h2 style="margin-top:20px;">📋 Riwayat Kasbon &amp; Pelunasan</h2>
+        <div id="list_kasbon" class="list-readonly" style="max-height: 220px;"></div>
+      </div>
+    </div>
+
+    <!-- SUB-TAB ABSENSI -->
+    <div class="sub-tab" id="sub_absensi">
+      <div class="gr">
+        <div class="cd">
+          <h2>📝 Catat Absensi</h2>
+          <label for="abs_tgl">Tanggal</label>
+          <input id="abs_tgl" type="date">
+          <label for="abs_pkr">Pilih Karyawan</label>
+          <select id="abs_pkr"></select>
+          <label for="abs_status">Status Kehadiran</label>
+          <select id="abs_status">
+            <option value="Hadir">Hadir</option>
+            <option value="Izin">Izin</option>
+            <option value="Sakit">Sakit</option>
+            <option value="Alpa">Alpa</option>
+          </select>
+          <button type="button" class="p" id="btn_abs">Simpan Absensi</button>
+        </div>
+        <div class="cd">
+          <h2>📋 Riwayat Absensi</h2>
+          <div id="list_absensi" class="list-readonly" style="max-height: 350px;"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SUB-TAB GUDANG -->
+    <div class="sub-tab" id="sub_gudang">
+      <div class="cd">
+        <h2>📦 Tambah Stok Gudang</h2>
+        <label for="gd_nama">Nama Barang (Pupuk/Racun/Alat)</label>
+        <input id="gd_nama" type="text" placeholder="Contoh: Pupuk Urea, Herbisida...">
+        <div class="r">
+          <div style="flex:1"><label for="gd_jml">Jumlah</label><input id="gd_jml" type="number" min="0.01" step="any" value="1"></div>
+          <div style="flex:1"><label for="gd_satuan">Satuan</label>
+            <select id="gd_satuan">
+              <option value="Kg">Kg</option><option value="Karung">Karung</option><option value="Liter">Liter</option><option value="Botol">Botol</option><option value="Pcs">Pcs</option>
+            </select>
+          </div>
+        </div>
+        <label for="gd_min">Batas Minimum Stok (Peringatan)</label>
+        <input id="gd_min" type="number" min="0" step="any" value="2">
+        <button type="button" class="p" id="btn_gd">Tambah ke Gudang</button>
+        <h2 style="margin-top:20px;">📋 Stok Saat Ini</h2>
+        <div id="list_gudang" class="list-readonly" style="max-height: 350px;"></div>
+      </div>
+    </div>
+
+    <!-- SUB-TAB HAMA -->
+    <div class="sub-tab" id="sub_hama">
+      <div class="cd">
+        <h2>🐛 Catat Hama &amp; Penyakit</h2>
+        <label for="hm_tgl">Tanggal</label>
+        <input id="hm_tgl" type="date">
+        <label for="hm_lahan">Lahan Terserang</label>
+        <select id="hm_lahan"></select>
+        <label for="hm_jenis">Jenis Hama/Penyakit</label>
+        <input id="hm_jenis" type="text" placeholder="Contoh: Kumbang Oryctes, Ganoderma">
+        <label for="hm_tingkat">Tingkat Keparahan</label>
+        <select id="hm_tingkat">
+          <option value="Ringan">Ringan</option><option value="Sedang">Sedang</option><option value="Berat">Berat</option>
+        </select>
+        <label for="hm_tindakan">Tindakan yang Dilakukan</label>
+        <textarea id="hm_tindakan" placeholder="Contoh: Disemprot insektisida, pohon dirobohkan..."></textarea>
+        <button type="button" class="p" id="btn_hm">Simpan Catatan Hama</button>
+        <h2 style="margin-top:20px;">📋 Riwayat Hama/Penyakit</h2>
+        <div id="list_hama" class="list-readonly" style="max-height: 350px;"></div>
+      </div>
+    </div>
+
+    <!-- SUB-TAB UTANG PIUTANG -->
+    <div class="sub-tab" id="sub_utang">
+      <div class="cd">
+        <h2>💳 Catat Utang / Piutang</h2>
+        <label for="up_jenis">Jenis</label>
+        <select id="up_jenis">
+          <option value="utang">Utang (Saya Berhutang)</option>
+          <option value="piutang">Piutang (Orang Berhutang ke Saya)</option>
+        </select>
+        <label for="up_nama">Nama Pihak</label>
+        <input id="up_nama" type="text" placeholder="Contoh: Toko Tani Makmur / Pak Budi">
+        <label for="up_jml">Jumlah (Rp)</label>
+        <input id="up_jml" type="text" inputmode="numeric" value="0">
+        <label for="up_tgl">Tanggal Transaksi</label>
+        <input id="up_tgl" type="date">
+        <label for="up_ket">Catatan (Opsional)</label>
+        <input id="up_ket" type="text" placeholder="Contoh: Beli pupuk tempo 1 bulan">
+        <button type="button" class="p" id="btn_up">Simpan</button>
+        <h2 style="margin-top:20px;">📋 Daftar Utang/Piutang</h2>
+        <div id="list_up" class="list-readonly" style="max-height: 350px;"></div>
+      </div>
+    </div>
+
+    <!-- SUB-TAB LAPORAN -->
+    <div class="sub-tab" id="sub_laporan">
+      <div class="cd">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+          <h2 style="margin:0;">📊 Laporan Ringkas Usaha</h2>
+          <div class="btn-group no-print">
+            <button type="button" class="wa" onclick="kirimWhatsApp()">📲 Kirim WA</button>
+            <button type="button" class="m" onclick="exportCSV()">📥 CSV/Excel</button>
+            <button type="button" class="hijau" onclick="cetakLaporan()">🖨️ Cetak PDF</button>
+          </div>
+        </div>
+        <div class="r no-print" style="margin-top:12px; align-items:center;">
+          <div style="flex:1">
+            <label for="lap_filter_bulan" style="margin-top:0;">Filter Periode Bulan (Kosongkan = Semua)</label>
+            <input type="month" id="lap_filter_bulan" onchange="R(false)" style="height:40px;">
+          </div>
+          <button type="button" class="m" style="margin-top:22px; height:40px;" onclick="document.getElementById('lap_filter_bulan').value=''; R(false);">Semua Waktu</button>
+        </div>
+
+        <div id="lap_print_area" style="margin-top:15px;">
+          <div style="text-align:center; margin-bottom:15px;">
+            <h3 style="margin:0; color:var(--g);">LAPORAN KEBUN SAWIT</h3>
+            <small style="color:var(--mu);" id="lap_tgl"></small>
+          </div>
+          <table style="margin-top:10px; font-size:1rem;" id="lap_table"></table>
+        </div>
+      </div>
+    </div>
+
+    <!-- SUB-TAB KALKULATOR -->
+    <div class="sub-tab" id="sub_kalkulator">
+      <div class="gr">
+        <div class="cd">
+          <h2>🧪 Kalkulator Semprot / Pupuk</h2>
+          <label for="kalk_air">Volume Air (Liter)</label>
+          <input id="kalk_air" type="number" min="0" step="any" value="15" oninput="hitungKalkulator()">
+          <label for="kalk_dosis">Dosis (ml/gram per Liter air)</label>
+          <input id="kalk_dosis" type="number" min="0" step="any" value="2" oninput="hitungKalkulator()">
+
+          <div style="background:var(--so); padding:20px; border-radius:12px; margin-top:20px; text-align:center; border:1px dashed var(--g);">
+            <small style="color:var(--mu); font-size:0.9rem; display:block; margin-bottom:5px;">Total Kebutuhan Bahan:</small>
+            <div id="kalk_hasil" style="font-size:2rem; font-weight:bold; color:var(--g);">30</div>
+            <small style="color:var(--mu);" id="kalk_satuan">ml / gram</small>
+          </div>
+        </div>
+
+        <div class="cd">
+          <h2>🤝 Kalkulator Bagi Hasil (Paroan)</h2>
+          <label for="bagi_total">Total Pendapatan (Rp)</label>
+          <input id="bagi_total" type="text" inputmode="numeric" value="10.000.000" oninput="hitungBagiHasil()">
+          <div class="r">
+            <div style="flex:1"><label for="bagi_pemilik">% Pemilik</label><input id="bagi_pemilik" type="number" min="0" max="100" value="60" oninput="hitungBagiHasil()"></div>
+            <div style="flex:1"><label for="bagi_penggarap">% Penggarap</label><input id="bagi_penggarap" type="number" value="40" readonly style="background:var(--so); color:var(--mu);"></div>
+          </div>
+          <div style="background:var(--so); padding:15px; border-radius:12px; margin-top:15px; display:flex; justify-content:space-between; font-size:0.95rem;">
+            <div><small style="color:var(--mu)">Bagian Pemilik:</small><div id="hasil_pemilik" style="font-weight:bold;">Rp 6.000.000</div></div>
+            <div style="text-align:right;"><small style="color:var(--mu)">Bagian Penggarap:</small><div id="hasil_penggarap" style="font-weight:bold; color:var(--g);">Rp 4.000.000</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SUB-TAB PANDUAN -->
+    <div class="sub-tab" id="sub_panduan">
+      <div class="cd">
+        <h2>📖 Panduan Singkat Sawit</h2>
+        <div style="margin-bottom:15px;"><strong style="color:var(--g);">1. Pemupukan Dasar</strong><p style="margin:0; font-size:0.9rem; color:var(--mu);">Pupuk Urea &amp; KCl sangat penting untuk pertumbuhan vegetatif dan buah. Lakukan 2x setahun dengan cara ditugal.</p></div>
+        <div style="margin-bottom:15px;"><strong style="color:var(--g);">2. Pemanenan TBS</strong><p style="margin:0; font-size:0.9rem; color:var(--mu);">Panen saat buah matang (ada brondolan lepas). Rotasi 7-10 hari. Jangan panen buah mentah.</p></div>
+        <div style="margin-bottom:15px;"><strong style="color:var(--g);">3. Pengendalian Gulma</strong><p style="margin:0; font-size:0.9rem; color:var(--mu);">Bersihkan piringan pohon agar tidak berebut nutrisi. Gunakan kalkulator semprot untuk dosis herbisida.</p></div>
+        <div><strong style="color:var(--g);">4. Pencegahan Hama</strong><p style="margin:0; font-size:0.9rem; color:var(--mu);">Waspadai kumbang Oryctes dan tikus. Jaga kebersihan kebun dari tumpukan pelepah busuk.</p></div>
+      </div>
+    </div>
+
+    <!-- SUB-TAB BACKUP -->
+    <div class="sub-tab" id="sub_backup">
+      <div class="cd">
+        <h2>💾 Backup &amp; Restore Data</h2>
+        <p class="nt" style="margin-bottom: 20px;">Data tersimpan otomatis di browser perangkat ini. Ekspor data ke file secara berkala agar aman saat pindah perangkat atau membersihkan cache browser.</p>
+        <div class="backup-area">
+          <button type="button" onclick="exportData()" style="color:var(--g); border-color:var(--g);"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>Ekspor Data (JSON)</button>
+          <button type="button" onclick="document.getElementById('importFile').click()" style="color:var(--tx);"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>Impor Data (JSON)</button>
+          <input type="file" id="importFile" accept=".json" style="display:none" onchange="importData(event)">
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MENU 4: PUPUK -->
+  <section class="tab" id="pupuk"><div class="gr">
+  <div class="cd"><h2>Dosis dan Harga Pupuk</h2>
+  <div class="sc"><table id="pt"></table></div>
+  <div class="grid-input-2">
+    <div><label for="frek">Aplikasi per tahun</label><input class="k" id="frek" type="number" min="1" max="12" value="2"></div>
+    <div><label for="mulai">Mulai pemupukan</label><input class="k" id="mulai" type="date"></div>
+  </div>
+  <p class="nt">Dosis dan harga adalah contoh (estimasi). Sesuaikan dengan anjuran umur tanaman dan harga lokal.</p></div>
+  <div class="cd"><h2>Kebutuhan dan Estimasi Biaya</h2><div class="sc"><table id="pr"></table></div>
+  <h2 style="margin-top:24px;">Jadwal Pemupukan</h2><div id="jd"></div></div>
+  </div></section>
+
+  <!-- MENU 5: LAHAN -->
+  <section class="tab" id="plan">
+    <div class="cd" style="margin-bottom:12px;">
+      <h2>📍 Pilih Blok Lahan</h2>
+      <div class="r">
+        <select id="select_lahan" aria-label="Pilih blok lahan" style="flex:2; font-weight:bold;" onchange="gantiLahan()"></select>
+        <button type="button" class="p" style="flex:1; margin-top:0; width:auto;" onclick="openLahanModal(false)">+ Lahan</button>
+      </div>
+    </div>
+    <div class="gr">
+      <div class="cd">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+          <h2 style="margin:0;">Catatan Lahan Aktif</h2>
+          <button type="button" class="m" onclick="openLahanModal(true)">✏️ Edit Lahan</button>
+        </div>
+        <div style="display:grid; gap:10px; margin-bottom:12px; padding:12px; background:var(--bg); border-radius:10px; border:1px solid var(--bd);">
+          <div style="display:flex; justify-content:space-between; font-size:0.95rem;"><span style="color:var(--mu)">Tahun Tanam / Umur</span><strong id="display_umur" style="color:var(--tx);">-</strong></div>
+          <div style="display:flex; justify-content:space-between; font-size:0.95rem;"><span style="color:var(--mu)">Luas Total</span><strong id="display_luas" style="color:var(--tx);">0 ha</strong></div>
+          <div style="display:flex; justify-content:space-between; font-size:0.95rem;"><span style="color:var(--mu)">Area Tidak Ditanam</span><strong id="display_abstrak" style="color:var(--rd);">0 m²</strong></div>
+          <div style="display:flex; justify-content:space-between; font-size:0.95rem; border-top:1px dashed var(--bd); padding-top:8px;"><span style="color:var(--mu)">Luas Efektif Tanam</span><strong id="display_efektif" style="color:var(--g);">0 m²</strong></div>
+          <div style="display:flex; justify-content:space-between; font-size:0.95rem; border-top:1px dashed var(--bd); padding-top:8px;"><span style="color:var(--mu)">Pola &amp; Jarak</span><strong id="display_pola_jarak" style="color:var(--tx);">-</strong></div>
+          <button type="button" class="x" style="margin-top:8px;" onclick="hapusLahan()">Hapus Lahan Ini</button>
+        </div>
+        <div class="r">
+          <div style="flex:1"><label for="cad">Cadangan sulaman (%)</label><input class="k" id="cad" type="number" min="0" value="15"></div>
+          <div style="flex:1"><label for="hb">Harga bibit (Rp/bibit)</label><input class="k" id="hb" type="text" inputmode="numeric" value="25.000"></div>
+        </div>
+        <p class="nt">Harga bibit contoh (estimasi), ganti sesuai harga penangkar.</p>
+      </div>
+      <div>
+        <div class="big"><small>TOTAL BIBIT DISIAPKAN</small><b id="o1">0</b><span id="o1s"></span></div>
+        <div class="k-grid">
+          <div><small>Pokok ideal</small><b id="o2">0</b></div>
+          <div><small>Populasi per ha</small><b id="o4">0</b></div>
+          <div><small>Estimasi biaya bibit</small><b id="o5">0</b></div>
+        </div>
+        <div class="cd" style="margin-top:12px"><h2>Visualisasi pola tanam</h2><svg id="pv" viewBox="0 0 300 160" role="img" aria-label="Pola tanam"></svg><p class="nt" id="pvn"></p></div>
+      </div>
+    </div>
+    <div class="cd" style="margin-top:12px">
+      <h2>🧺 Riwayat Panen (Semua Lahan)</h2>
+      <div id="pl"></div>
+    </div>
+  </section>
+
+</div>
+
+<!-- MODAL GLOBAL -->
+<div class="modal-backdrop" id="app_modal" onclick="if(event.target===this) closeModal()" role="dialog" aria-modal="true" aria-labelledby="modal_title">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h3 id="modal_title">Judul</h3>
+      <button type="button" class="modal-close" aria-label="Tutup modal" onclick="closeModal()">&times;</button>
+    </div>
+    <div id="modal_body"></div>
+  </div>
+</div>
+
+<!-- TOAST NOTIFICATION -->
+<div id="toast-container" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+<script src="./app.js"></script>
+</body>
+</html>
